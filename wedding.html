@@ -367,6 +367,7 @@ document.querySelectorAll('[data-asset]').forEach(e => {
 <style>
 #nx{position:fixed;left:50%;transform:translateX(-50%);bottom:max(1.6vw,env(safe-area-inset-bottom));z-index:8;font:500 clamp(9px,2.6vw,11px) var(--ui);letter-spacing:.3em;text-transform:uppercase;color:rgba(232,185,95,.78);opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap}#nx.on{opacity:1}
 .ln.title,.ln.names,.ln.venue{filter:drop-shadow(0 0 calc(var(--bass,0)*14px) rgba(255,205,110,.85))}
+@supports (-webkit-touch-callout:none){.ln.title,.ln.names,.ln.venue{filter:none!important}.frame::after{display:none!important}}
 .frame::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(255,190,90,.4));opacity:calc(var(--bass,0)*.85)}
 </style>
 <div id="nx">Swipe up for more</div>
@@ -376,7 +377,7 @@ var m=document.getElementById('maps'),nx=document.getElementById('nx'),fr=docume
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 var mapOpen=false,readyAt=0;
 if(m&&window.MutationObserver)new MutationObserver(function(){readyAt=!m.classList.contains('hidden')?Date.now():0}).observe(m,{attributes:true,attributeFilter:['class']});
-addEventListener('message',function(e){var d=e.data;if(d&&d.t==='sab-closed')mapOpen=false;else if(d&&d.t==='wv-bass'){document.documentElement.style.setProperty('--bass',(+d.b||0).toFixed(3))}});
+addEventListener('message',function(e){var d=e.data;if(d&&d.t==='sab-closed')mapOpen=false;else if(d&&d.t==='wv-bass'){document.documentElement.style.setProperty('--bass',(+d.b||0).toFixed(3))}else if(d&&d.t==='wv-hide'){var rv=document.getElementById('reveal');if(rv)try{rv.pause()}catch(_){}}});
 function rdy(){return m&&!m.classList.contains('hidden')&&!mapOpen}
 function canNav(){return rdy()&&readyAt>0&&Date.now()-readyAt>900}
 setInterval(function(){nx.classList.toggle('on',rdy())},400);
