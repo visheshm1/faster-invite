@@ -374,15 +374,17 @@ document.querySelectorAll('[data-asset]').forEach(e => {
 (function(){
 var m=document.getElementById('maps'),nx=document.getElementById('nx'),fr=document.getElementById('frame'),ts=0;
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
-var mapOpen=false;
+var mapOpen=false,readyAt=0;
+if(m&&window.MutationObserver)new MutationObserver(function(){readyAt=!m.classList.contains('hidden')?Date.now():0}).observe(m,{attributes:true,attributeFilter:['class']});
 addEventListener('message',function(e){var d=e.data;if(d&&d.t==='sab-closed')mapOpen=false;else if(d&&d.t==='wv-bass'){document.documentElement.style.setProperty('--bass',(+d.b||0).toFixed(3))}});
 function rdy(){return m&&!m.classList.contains('hidden')&&!mapOpen}
+function canNav(){return rdy()&&readyAt>0&&Date.now()-readyAt>900}
 setInterval(function(){nx.classList.toggle('on',rdy())},400);
 function send(x){try{parent.postMessage(x,'*')}catch(e){}}
-addEventListener('wheel',function(e){if(!rdy())return;if(e.deltaY>30)send('wv-down');else if(e.deltaY<-30)send('wv-up')},{passive:true});
+addEventListener('wheel',function(e){if(!canNav())return;if(e.deltaY>30)send('wv-down');else if(e.deltaY<-30)send('wv-up')},{passive:true});
 addEventListener('touchstart',function(e){ts=e.touches[0].clientY},{passive:true});
-addEventListener('touchend',function(e){if(!rdy())return;var dy=e.changedTouches[0].clientY-ts;if(dy<-60)send('wv-down');else if(dy>60)send('wv-up')},{passive:true});
-addEventListener('keydown',function(e){if(!rdy())return;if(e.key==='ArrowDown'||e.key==='PageDown')send('wv-down');if(e.key==='ArrowUp'||e.key==='PageUp')send('wv-up')});
+addEventListener('touchend',function(e){if(!canNav())return;var dy=e.changedTouches[0].clientY-ts;if(dy<-60)send('wv-down');else if(dy>60)send('wv-up')},{passive:true});
+addEventListener('keydown',function(e){if(!canNav())return;if(e.key==='ArrowDown'||e.key==='PageDown')send('wv-down');if(e.key==='ArrowUp'||e.key==='PageUp')send('wv-up')});
 var cu=document.getElementById('curtain');if(cu&&window.MutationObserver)new MutationObserver(function(){if(cu.classList.contains('open')){vib([20,40,30]);try{parent.postMessage('wv-open','*')}catch(_){}}}).observe(cu,{attributes:true,attributeFilter:['class']});
 addEventListener('message',function(e){var d=e.data;if(d&&d.t==='wv-song'){var v=document.getElementById('reveal'),mb=document.getElementById('mute');if(mb)mb.style.display='none';if(v){v.muted=true;v.volume=0;try{Object.defineProperty(v,'muted',{get:function(){return true},set:function(){}})}catch(_){}}}});
 })();
