@@ -410,7 +410,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #sig-tr.on{opacity:1}
 #sig-tr .sig-veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(232,185,95,.22),rgba(24,6,12,.52) 72%)}
 #sig-tr .sig-beam{position:absolute;top:-15%;bottom:-15%;left:-45%;width:190%;background:linear-gradient(108deg,transparent 0%,rgba(255,232,160,.06) 34%,rgba(255,244,200,.72) 50%,rgba(224,185,90,.28) 60%,transparent 76%);transform:translateX(-72%)}
-#sig-tr.sig-go .sig-beam{animation:sigSweep 3.8s cubic-bezier(.42,0,.22,1) forwards}
+#sig-tr.sig-go .sig-beam{animation:sigSweep 10.4s cubic-bezier(.42,0,.22,1) forwards}
 @keyframes sigSweep{from{transform:translateX(-72%)}to{transform:translateX(72%)}}
 #sig-tr .sig-br{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);width:min(86vw,380px);text-align:center;font:italic 600 clamp(18px,5vw,23px)/1.35 var(--ds-body);color:#ffeec2;text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 18px rgba(224,185,90,.4);opacity:0;transition:opacity .45s ease}
 #sig-tr.on .sig-br{opacity:1}
@@ -952,7 +952,7 @@ function sigSweep(text,onMid,midMs){
       if((ready&&el>=2800)||el>=4000)SIG.classList.remove('on','sig-go');
       else sigT=setTimeout(wait,100);
     })();
-  },midMs||1400);
+  },midMs||8400);
 }
 function pauseOthers(keep){
   Object.keys(VD).forEach(function(k){
@@ -1247,9 +1247,9 @@ function hideWV(way){
   sigSweep(['','Wapas sagai ki shaam mein…','Wapas haldi ki dhoop mein…','Wapas Jaggo ki raat mein…'][back],function(){
     closeWV();done[4]=1;done[back]=0;lock(false);
     if(back===3){scrollTo(0,topOf(A[4])-Math.round(innerHeight*.3));rstDone();onS();wakeDraw()}else enter(back);
-  },3000);
+  },8100);
 }
-/* show the Saat pheron line, then glide to the countdown (about 5.5s in all); any touch or scroll cancels it */
+/* show the Saat pheron line, then glide to the countdown (about 13s in all); any touch or scroll cancels it */
 var autoT=0,STOP=['touchstart','pointerdown','wheel','keydown'];
 function stopAuto(){clearTimeout(autoT);STOP.forEach(function(ev){removeEventListener(ev,stopAuto,true)})}
 function autoToCountdown(){
@@ -1260,7 +1260,7 @@ function autoToCountdown(){
     if(wvOn||locked)return;
     var a=document.getElementById('a5');
     window.scrollTo({top:Math.round(a.getBoundingClientRect().top+pageYOffset),behavior:'smooth'});
-  },4500);
+  },11700);
 }
 function gotoAct(i){
   if(!wvOn||i<1||i>3)return;
