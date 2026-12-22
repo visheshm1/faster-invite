@@ -611,7 +611,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 <section id="cl" aria-label="Milte hain" style="height:165svh"><div class="cpin">
   <div class="cl-bg" aria-hidden="true"></div>
   <video class="cl-vid" src="videos/closing.mp4" muted playsinline preload="none" aria-hidden="true"></video>
-  <div class="cl-in"><div class="cl-dt" id="cldt"></div><div class="cl-msg foil">Milte hain!</div><button class="copy cl-btn" id="sab5" type="button">Sab ek jagah</button></div>
+  <div class="cl-in"><div class="cl-dt" id="cldt"></div><div class="cl-msg foil">Milte hain!</div><button class="copy cl-btn" id="sab5" type="button">Sab ek jagah dekho</button></div>
 </div></section>
 </main>
 <script>/* songs: one per function, read from the audio/ folder */
@@ -885,6 +885,8 @@ var BRIDGE={
   5:'Saat pheron se aage, aapke pyaar ke saath…'
 };
 function bridgeLine(from,to){
+  if(from===0&&to>1&&to<5)return['','','Shuruat haldi ki sunehri dhoop se…','Shuruat dhol aur matke ki raunak se…','Shuruat saat pheron ke paawan pal se…'][to];
+  if(from>=4&&to<4)return['','Ek baar phir, sagai ki shaam…','Ek baar phir, haldi ki dhoop…','Ek baar phir, Jaggo ki raat…'][to];
   if(to===2&&!fnOn(1))return'Ab haldi ki dhoop ki baari…';
   if(to===3&&!fnOn(2))return fnOn(1)?'Anguthi ke baad, ab dhol aur matke ki baari…':'Ab dhol aur matke ki baari…';
   if(to===4&&!fnOn(3))return fnOn(2)?'Haldi ki dhoop ke baad, pheron ka paawan pal…':fnOn(1)?'Anguthi ke baad, pheron ka paawan pal…':'Ab pheron ka paawan pal…';
@@ -1199,7 +1201,7 @@ addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[
 window.__beat=function(s){if(document.hidden||locked||intro||$('#gl')||wvOn||FP.length>320)return;var c=curAct();
 if(c===3)return;if(c===1)spawn(Math.round(5+s*9),-1,-1,'g');else if(c===0||c===5)spawn(Math.round(4+s*7),-1,-1,'g')};
 /* embedded Shubh Vivah page */
-var wv=document.createElement('div');wv.id='wv';document.body.appendChild(wv);var wvOn=false;
+var wv=document.createElement('div');wv.id='wv';document.body.appendChild(wv);var wvOn=false,backBusy=false;
 window.__wvOn=false;
 function showWV(){
   if(window.stopSong)window.stopSong(600);
@@ -1224,12 +1226,13 @@ function showWV(){
   wvOn=window.__wvOn=true;DCH.classList.remove('on');
 }
 function closeWV(){
+  backBusy=false;
   wvOn=window.__wvOn=false;wv.classList.remove('on');
   var f=document.getElementById('wvf');
   if(f&&f.contentWindow){try{f.contentWindow.postMessage({t:'wv-hide'},'*')}catch(e){}}
 }
 function hideWV(way){
-  if(!wvOn)return;
+  if(!wvOn||backBusy)return;
   var A=document.querySelectorAll('.act'),tr5=document.getElementById('tr5');
   function topOf(el){return el.getBoundingClientRect().top+pageYOffset}
   if(way>0){
@@ -1244,10 +1247,11 @@ function hideWV(way){
   }
   var back=3;while(back>0&&!fnOn(back))back--;
   if(!back)return;
+  backBusy=true;
   sigSweep(['','Wapas sagai ki shaam mein…','Wapas haldi ki dhoop mein…','Wapas Jaggo ki raat mein…'][back],function(){
     closeWV();done[4]=1;done[back]=0;lock(false);
-    if(back===3){scrollTo(0,topOf(A[4])-Math.round(innerHeight*.3));rstDone();onS();wakeDraw()}else enter(back);
-  },8100);
+    if(back===3){scrollTo(0,topOf(A[4])-Math.round(innerHeight*.3));rstDone();onS();wakeDraw()}else enter(back,true);
+  },4000);
 }
 /* show the Saat pheron line, then glide to the countdown (about 13s in all); any touch or scroll cancels it */
 var autoT=0,STOP=['touchstart','pointerdown','wheel','keydown'];
@@ -1266,7 +1270,7 @@ function gotoAct(i){
   if(!wvOn||i<1||i>3)return;
   revisit=true;
   sigSweep(bridgeLine(4,i),function(){
-    closeWV();done[4]=1;done[i]=0;lock(false);enter(i);
+    closeWV();done[4]=1;done[i]=0;lock(false);enter(i,true);
   });
 }
 addEventListener('message',function(e){if(!wvOn)return;var d=e.data;if(d==='wv-down')hideWV(1);else if(d==='wv-up')hideWV(-1);else if(d&&d.t==='goto')gotoAct(d.i);else if(d&&d.t==='sab'&&window.__openSab)window.__openSab()});
@@ -1463,7 +1467,7 @@ window.__matka={start:start,stop:stop};
 /* Ribbon bookmark (next function) / Dress-code swatches (Haldi) / foil glint that follows tilt or mouse */
 (function(){
 var rb=document.createElement('div');rb.id='rbm';
-rb.innerHTML='<button class="rb-str" type="button" aria-label="Agla function dekho" aria-expanded="false"><svg viewBox="0 0 34 122" aria-hidden="true"><defs><linearGradient id="rbg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a14"/><stop offset=".35" stop-color="#ffe9a0"/><stop offset=".7" stop-color="#e8b95f"/><stop offset="1" stop-color="#8a5a10"/></linearGradient></defs><path d="M2 0H32V96L17 82L2 96Z" fill="url(#rbg)" stroke="#6a3a08" stroke-width=".8"/><path d="M7 0V86M27 0V86" stroke="rgba(90,45,8,.55)" stroke-width="1" stroke-dasharray="3 3"/><path d="M17 82V101" stroke="#c99a38" stroke-width="2"/><ellipse cx="17" cy="105" rx="4.5" ry="4" fill="url(#rbg)" stroke="#6a3a08" stroke-width=".6"/><path d="M12 108L11 121M15 109L15 122M19 109L19 122M22 108L23 121" stroke="#e8b95f" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="rb-hint" aria-hidden="true"><span>Pull me</span><i></i></div><div class="rb-card" role="dialog" aria-label="Agla function"><div class="rb-k">AGLA FUNCTION</div><div class="rb-n"></div><div class="rb-d"></div><div class="rb-cd"><div><b>--</b><span>days</span></div><div><b>--</b><span>hrs</span></div><div><b>--</b><span>mins</span></div><div><b>--</b><span>secs</span></div></div><button class="copy rb-go" type="button">Go there</button></div>';
+rb.innerHTML='<button class="rb-str" type="button" aria-label="Agla function dekho" aria-expanded="false"><svg viewBox="0 0 34 122" aria-hidden="true"><defs><linearGradient id="rbg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a14"/><stop offset=".35" stop-color="#ffe9a0"/><stop offset=".7" stop-color="#e8b95f"/><stop offset="1" stop-color="#8a5a10"/></linearGradient></defs><path d="M2 0H32V96L17 82L2 96Z" fill="url(#rbg)" stroke="#6a3a08" stroke-width=".8"/><path d="M7 0V86M27 0V86" stroke="rgba(90,45,8,.55)" stroke-width="1" stroke-dasharray="3 3"/><path d="M17 82V101" stroke="#c99a38" stroke-width="2"/><ellipse cx="17" cy="105" rx="4.5" ry="4" fill="url(#rbg)" stroke="#6a3a08" stroke-width=".6"/><path d="M12 108L11 121M15 109L15 122M19 109L19 122M22 108L23 121" stroke="#e8b95f" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="rb-hint" aria-hidden="true"><span>Pull ribbon</span><i></i></div><div class="rb-card" role="dialog" aria-label="Agla function"><div class="rb-k">AGLA FUNCTION</div><div class="rb-n"></div><div class="rb-d"></div><div class="rb-cd"><div><b>--</b><span>days</span></div><div><b>--</b><span>hrs</span></div><div><b>--</b><span>mins</span></div><div><b>--</b><span>secs</span></div></div><button class="copy rb-go" type="button">Go there</button></div>';
 document.body.appendChild(rb);
 var str=rb.querySelector('.rb-str'),card=rb.querySelector('.rb-card'),nm=rb.querySelector('.rb-n'),dtl=rb.querySelector('.rb-d'),cds=[].slice.call(rb.querySelectorAll('.rb-cd b')),go=rb.querySelector('.rb-go'),rbAct=0,rbNext=0,rbT=0,rbTick=0,tEnd=0,drag=null;
 function nextOf(i){for(var j=i+1;j<=4;j++)if(fnOn(j))return j;return 0}
