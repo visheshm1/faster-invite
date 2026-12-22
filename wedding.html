@@ -100,9 +100,9 @@
   #cue{position:absolute}
   #cue i{display:block;width:2.4cqw;height:2.4cqw;margin-top:-.8cqw;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(45deg);animation:bob 1.6s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(45deg)}50%{transform:translateY(1.4cqw) rotate(45deg)}}
-  #maps,#sab{pointer-events:auto;gap:2cqw;letter-spacing:.16em;font-size:3.1cqw;padding:3cqw 4.6cqw}#sab{cursor:pointer}
-  #maps.hidden,#sab.hidden{pointer-events:none}
-  #maps:hover,#maps:focus-visible,#sab:hover,#sab:focus-visible{background:var(--gold);color:#2a0d08;outline:none}
+  #maps,#sab,#nxt{pointer-events:auto;gap:2cqw;letter-spacing:.16em;font-size:3.1cqw;padding:3cqw 4.6cqw}#sab,#nxt{cursor:pointer}
+  #maps.hidden,#sab.hidden,#nxt.hidden{pointer-events:none}
+  #maps:hover,#maps:focus-visible,#sab:hover,#sab:focus-visible,#nxt:hover,#nxt:focus-visible{background:var(--gold);color:#2a0d08;outline:none}
 
   /* curtain */
   #curtain{z-index:5;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -171,6 +171,7 @@
 
   <div class="slot">
     <a class="pill hidden" id="maps" target="_blank" rel="noopener" href="https://www.google.com/maps?sca_esv=6dd4ae6b03700cb1&rlz=1C1VDKB_enIN1203IN1203&sxsrf=AKL5yDjgwKoU6wIkgizht2d64Ti2w7TeAQ:1797710778006&kgmid=/g/11ycmg8qc7&shem=dlvs1,epsd1,esd2e,ltae,rimspwouoe,sdpie&shndl=30&kgs=b21b7c8e1d2a74e1&um=1&ie=UTF-8&fb=1&gl=in&sa=X&geocode=Kf20flkABQ05McMZi4D9SfgD&daddr=M4Q2%2B5RF,+Mangolpuri+Industrial+Area+Phase+II,+Phase+2,+Pocket+A,+Industrial+Area,+Mangolpuri,+Delhi,+110083"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Raasta Dekho</a>
+    <button class="pill hidden" id="nxt" type="button">Aage Badho &rarr;</button>
   </div>
 
   <div class="layer" id="curtain" aria-label="Curtain">
@@ -355,7 +356,11 @@ document.querySelectorAll('[data-asset]').forEach(e => {
     ctrls.classList.add('gone');
     layout();
     maps.classList.remove('hidden');
+    /* Aage Badho follows Raasta Dekho; only inside the full invite */
+    const nxt = document.getElementById('nxt');
+    if (window.parent !== window) setTimeout(() => nxt.classList.remove('hidden'), 900);
   }
+  document.getElementById('nxt').addEventListener('click', () => parent.postMessage('wv-down', '*'));
 
   function layout(){ fit(); }
 
